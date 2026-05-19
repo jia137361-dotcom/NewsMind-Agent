@@ -1,43 +1,35 @@
-from dashscope import Generation
-from dashscope.api_entities.dashscope_response import GenerationResponse
 import json
+import os
 import asyncio
 from typing import List, Dict, Optional
 from datetime import datetime
+from openai import OpenAI
+
+from ai_core.config import DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL, DEEPSEEK_CHAT_MODEL
 
 
 class AIAgentService:
     def __init__(self, api_key: str = None):
-        self.api_key = api_key or "sk-30a6b4e3a30c43c59c560868acc1a61f"
-        Generation.api_key = self.api_key
-        self.model = "qwen-max"
+        self.api_key = api_key or DEEPSEEK_API_KEY
+        self.client = OpenAI(api_key=self.api_key, base_url=DEEPSEEK_BASE_URL)
+        self.model = DEEPSEEK_CHAT_MODEL
 
     async def call_ai(self, messages: List[Dict[str, str]], stream: bool = False) -> str:
         try:
             if stream:
-                responses = Generation.call(
-                    model=self.model,
-                    messages=messages,
-                    stream=True,
-                    temperature=0.7
+                response = self.client.chat.completions.create(
+                    model=self.model, messages=messages, stream=True, temperature=0.7
                 )
                 full_response = ""
-                for response in responses:
-                    if response.output and response.output.choices:
-                        for choice in response.output.choices:
-                            if choice.message and choice.message.content:
-                                full_response += choice.message.content
+                for chunk in response:
+                    if chunk.choices and chunk.choices[0].delta.content:
+                        full_response += chunk.choices[0].delta.content
                 return full_response
             else:
-                response = Generation.call(
-                    model=self.model,
-                    messages=messages,
-                    stream=False,
-                    temperature=0.7
+                response = self.client.chat.completions.create(
+                    model=self.model, messages=messages, temperature=0.7
                 )
-                if response.output and response.output.choices:
-                    return response.output.choices[0].message.content
-                return "未获取到有效响应"
+                return response.choices[0].message.content or "未获取到有效响应"
         except Exception as e:
             return f"AI调用失败: {str(e)}"
 

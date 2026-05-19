@@ -2,11 +2,11 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import List, Dict, Optional
 from services.ai_agent import ai_agent
-from routers.news import get_db
-from sqlalchemy.orm import Session
+from config.db_database import get_db
+from sqlalchemy.ext.asyncio import AsyncSession
 from crud.news import get_news_list
 
-router = APIRouter(prefix="/ai", tags=["AI Agent"])
+router = APIRouter(prefix="/api/ai", tags=["AI Agent"])
 
 
 class ChatRequest(BaseModel):
@@ -124,9 +124,9 @@ async def news_qa(request: NewsQARequest):
 
 
 @router.post("/recommend", response_model=NewsRecommendResponse)
-async def recommend_news(request: NewsRecommendRequest, db: Session = Depends(get_db)):
+async def recommend_news(request: NewsRecommendRequest, db: AsyncSession = Depends(get_db)):
     try:
-        news_list_db = get_news_list(db, skip=0, limit=request.limit)
+        news_list_db = await get_news_list(db, skip=0, limit=request.limit)
         news_titles = [news.title for news in news_list_db]
         result = await ai_agent.recommend_related_news(request.current_news, news_titles)
         recommendations = [r.strip() for r in result.split("\n") if r.strip()]

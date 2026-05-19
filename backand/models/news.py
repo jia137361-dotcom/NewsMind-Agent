@@ -11,25 +11,23 @@
 
 from datetime import datetime
 from sqlalchemy import DateTime, Integer, String, Text, ForeignKey, Index
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
+
+from models.base import Base
 
 
-
-
-
-class Base(DeclarativeBase):# 继承DeclarativeBase
-    created_at:Mapped[datetime]=mapped_column(
+class Category(Base):
+    created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.now,
         comment="创建时间"
     )
-    updated_at:Mapped[ datetime]=mapped_column(
+    updated_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.now,
-        onupdate=datetime.now,# 更新时自动更新
+        onupdate=datetime.now,
         comment="更新时间"
-    )
-class Category(Base):# 继承Base
+    )# 继承Base
     __tablename__ = "news_category"
     # 定义主键 id：整数类型，作为主键 (primary_key)，自动递增 (autoincrement)，注释为“分类ID”
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True, comment="分类ID")

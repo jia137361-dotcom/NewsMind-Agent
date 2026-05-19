@@ -1,19 +1,27 @@
+from dotenv import load_dotenv
+load_dotenv()
+
+import os
 from fastapi import FastAPI
-from routers import news, users, favorite, history, session, ai, advanced_ai
+from routers import news, users, favorite, history, session, ai, advanced_ai, rag, agent
 from fastapi.middleware.cors import CORSMiddleware
 
 from utils.exception_handlers import register_exception_handlers
 
 
-app = FastAPI()
-register_exception_handlers( app )
+app = FastAPI(title="NewsMind API", version="1.0.0")
+register_exception_handlers(app)
+
+# CORS 配置 — 从环境变量读取允许的来源
+cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:80")
+allow_origins = [origin.strip() for origin in cors_origins.split(",")]
+
 app.add_middleware(
     CORSMiddleware,
-
-    allow_origins=["*"],#允许所有源访问
-    allow_credentials=True,#允许携带cookie
-    allow_methods=["*"],#允许所有方法
-    allow_headers=["*"],#允许所有头
+    allow_origins=allow_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 @app.get("/")
@@ -31,3 +39,5 @@ app.include_router(history.router)
 app.include_router(session.router)
 app.include_router(ai.router)
 app.include_router(advanced_ai.router)
+app.include_router(rag.router)
+app.include_router(agent.router)

@@ -111,26 +111,71 @@ const sendMessage = async () => {
 };
 
 const fetchChatResponse = async (userMessage) => {
-  const allMessages = messages.value
-    .slice(0, -1)
-    .map(msg => ({ role: msg.role, content: msg.content }));
-  
+  const aiMsgIndex = messages.value.length - 1;
+
   try {
-    const response = await fetch('/api/ai/chat', {
+    const response = await fetch('/api/agent/chat/stream', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ messages: allMessages })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: userMessage })
     });
-    
+
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       throw new Error(error.detail || `HTTP error! status: ${response.status}`);
     }
-    
-    const result = await response.json();
-    messages.value[messages.value.length - 1].content = result.response;
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let toolsInfo = [];
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          try {
+            const data = JSON.parse(line.slice(6));
+
+            if (data.type === 'token') {
+              messages.value[aiMsgIndex].content += data.content;
+              await nextTick();
+              scrollToBottom();
+            } else if (data.type === 'intent') {
+              // Show intent as subtle hint (optional)
+            } else if (data.type === 'tool_start') {
+              toolsInfo.push(`🔄 ${data.tool}`);
+              messages.value[aiMsgIndex].content = toolsInfo.join('\n') + '\n\n';
+            } else if (data.type === 'tool_done') {
+              toolsInfo = toolsInfo.map(t => t.replace('🔄 ' + data.tool, '✅ ' + data.tool));
+              messages.value[aiMsgIndex].content = toolsInfo.join('\n') + '\n\n';
+            } else if (data.type === 'done') {
+              // Append sources info
+              if (data.sources && data.sources.length > 0) {
+                let sourceText = '\n\n---\n📚 参考来源：\n';
+                data.sources.forEach((s, i) => {
+                  sourceText += `${i + 1}. ${s.title || '未知标题'}\n`;
+                });
+                messages.value[aiMsgIndex].content += sourceText;
+              }
+              if (data.tools_called && data.tools_called.length > 0) {
+                messages.value[aiMsgIndex].toolsCalled = data.tools_called;
+              }
+            } else if (data.type === 'error') {
+              messages.value[aiMsgIndex].content += `\n\n❌ 错误: ${data.message}`;
+            }
+          } catch (e) {
+            // Skip parse errors for incomplete JSON
+          }
+        }
+      }
+    }
   } catch (error) {
     throw error;
   }

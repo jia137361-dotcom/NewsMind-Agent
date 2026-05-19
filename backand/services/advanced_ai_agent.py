@@ -1,15 +1,12 @@
 from typing import List, Dict, Optional, Any
-from langchain.chat_models import ChatOpenAI
-from langchain.embeddings import OpenAIEmbeddings
-from langchain.vectorstores import FAISS
-from langchain.chains import RetrievalQA, ConversationalRetrievalChain
-from langchain.document_loaders import TextLoader
-from langchain.text_splitter import CharacterTextSplitter
-from langchain.prompts import PromptTemplate
-from langchain.memory import ConversationBufferMemory
-from langchain.agents import initialize_agent, Tool
-from langchain.tools import BaseTool
-from langchain.schema import Document
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_community.vectorstores import FAISS
+from langchain_classic.chains import RetrievalQA
+from langchain_community.document_loaders import TextLoader
+from langchain_text_splitters import CharacterTextSplitter
+from langchain_core.prompts import PromptTemplate
+from langchain_classic.memory import ConversationBufferMemory
+from langchain_core.documents import Document
 import os
 
 
@@ -21,7 +18,7 @@ class NewsRAGService:
 
     def _initialize_rag(self):
         try:
-            os.environ["OPENAI_API_KEY"] = "sk-30a6b4e3a30c43c59c560868acc1a61f"
+            os.environ["OPENAI_API_KEY"] = os.getenv("DASHSCOPE_API_KEY", "")
             
             self.embeddings = OpenAIEmbeddings(
                 model="text-embedding-3-small",
@@ -29,7 +26,7 @@ class NewsRAGService:
             )
             
             self.llm = ChatOpenAI(
-                model_name="qwen-max",
+                model="qwen-max",
                 temperature=0.7,
                 openai_api_base="https://dashscope.aliyuncs.com/compatible-mode/v1",
                 openai_api_key=os.environ["OPENAI_API_KEY"]
@@ -92,9 +89,9 @@ class NewsAnalysisAgent:
 
     def _initialize_llm(self):
         try:
-            os.environ["OPENAI_API_KEY"] = "sk-30a6b4e3a30c43c59c560868acc1a61f"
+            os.environ["OPENAI_API_KEY"] = os.getenv("DASHSCOPE_API_KEY", "")
             self.llm = ChatOpenAI(
-                model_name="qwen-max",
+                model="qwen-max",
                 temperature=0.3,
                 openai_api_base="https://dashscope.aliyuncs.com/compatible-mode/v1"
             )
@@ -189,9 +186,9 @@ class NewsRecommendationAgent:
 
     def _initialize_llm(self):
         try:
-            os.environ["OPENAI_API_KEY"] = "sk-30a6b4e3a30c43c59c560868acc1a61f"
+            os.environ["OPENAI_API_KEY"] = os.getenv("DASHSCOPE_API_KEY", "")
             self.llm = ChatOpenAI(
-                model_name="qwen-max",
+                model="qwen-max",
                 temperature=0.5,
                 openai_api_base="https://dashscope.aliyuncs.com/compatible-mode/v1"
             )

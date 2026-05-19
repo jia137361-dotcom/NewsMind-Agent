@@ -4,8 +4,6 @@
 # Category: 从 models.news 模块导入的新闻分类模型类，代表数据库中的分类表
 from datetime import datetime, timedelta
 
-from click import group
-
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, update, desc
 
@@ -148,7 +146,7 @@ async def get_category_views_statistics(db: AsyncSession, days: int = 14):
         func.avg(News.views).label('avg_views')
     )
     .join( Category, Category.id == News.category_id))
-    .where(News.created_at >= datetime.now() - timedelta(days=days))
+    .where(News.publish_time >= datetime.now() - timedelta(days=days))
     .group_by(Category.name)
     .order_by(desc(func.sum(News.views)))
     )

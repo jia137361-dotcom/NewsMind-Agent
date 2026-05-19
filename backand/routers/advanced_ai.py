@@ -6,11 +6,11 @@ from services.advanced_ai_agent import (
     news_analysis_agent,
     news_recommendation_agent
 )
-from routers.news import get_db
-from sqlalchemy.orm import Session
+from config.db_database import get_db
+from sqlalchemy.ext.asyncio import AsyncSession
 from crud.news import get_news_list
 
-router = APIRouter(prefix="/advanced-ai", tags=["Advanced AI Agent"])
+router = APIRouter(prefix="/api/advanced-ai", tags=["Advanced AI Agent"])
 
 
 class RAGAddDocumentsRequest(BaseModel):
@@ -121,9 +121,9 @@ async def classify_topic(request: TopicClassificationRequest):
 
 
 @router.post("/recommendation/personalized", response_model=PersonalizedRecommendationResponse)
-async def personalized_recommendation(request: PersonalizedRecommendationRequest, db: Session = Depends(get_db)):
+async def personalized_recommendation(request: PersonalizedRecommendationRequest, db: AsyncSession = Depends(get_db)):
     try:
-        news_list_db = get_news_list(db, skip=0, limit=request.limit)
+        news_list_db = await get_news_list(db, skip=0, limit=request.limit)
         news_list = [{"title": news.title, "content": news.content} for news in news_list_db]
         recommendations = news_recommendation_agent.personalized_recommendation(request.user_profile, news_list)
         return PersonalizedRecommendationResponse(recommendations=recommendations, status="success")

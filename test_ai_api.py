@@ -6,8 +6,12 @@ AI API Key 测试脚本
 
 import requests
 import json
+import os
+from dotenv import load_dotenv
 
-API_KEY = "sk-30a6b4e3a30c43c59c560868acc1a61f"
+load_dotenv()
+
+API_KEY = os.getenv("DASHSCOPE_API_KEY", "")
 API_ENDPOINT = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
 MODEL = "qwen3-max-preview"
 

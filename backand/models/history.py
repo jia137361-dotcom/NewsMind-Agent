@@ -1,14 +1,13 @@
 from datetime import datetime
 
 from sqlalchemy import Index, Integer, ForeignKey, DateTime
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
 
+from models.base import Base
 from models.news import News
 from models.users import User
 
 
-class Base(DeclarativeBase):
-     pass
 class History(Base):
     __tablename__ = 'history'
     __table_args__ = (

@@ -1,14 +1,14 @@
 
 
+import os
 import traceback
-from fastapi import HTTPException,Request
+from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import IntegrityError,SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette import status
 
-#开发模式：返回详细错误信息
-#生产模式：返回简化错误信息
-DEBUG_MODE=True
+# 开发模式：返回详细错误信息 / 生产模式：返回简化错误信息
+DEBUG_MODE = os.getenv("DEBUG_MODE", "false").lower() == "true"
 
 async def http_exception_handler(request:Request,exc:HTTPException):
     return JSONResponse(

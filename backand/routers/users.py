@@ -1,3 +1,4 @@
+import os
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,8 +12,7 @@ from schemas.users import UserRequest, UserAuthResponse, UserInfoResponse, UserU
 from utils.auth import get_current_user
 from utils.response import success_response
 
-router=APIRouter(prefix="/api/user",tags=["user"])
-
+router = APIRouter(prefix="/api/user", tags=["user"])
 
 
 @router.get("/login/wechat")
@@ -23,9 +23,8 @@ async def wechat_login(
 ):
     """微信登录接口"""
 
-    # 1. 填入你截图中的测试号信息
-    APP_ID = "wx137c5d80520307f1"
-    APP_SECRET = "ae6e244a160ded711c938279ac985f1d"
+    APP_ID = os.getenv("WECHAT_APP_ID", "")
+    APP_SECRET = os.getenv("WECHAT_APP_SECRET", "")
 
     # 2. 用 code 换取 openid
     url = f"https://api.weixin.qq.com/sns/oauth2/access_token?appid={APP_ID}&secret={APP_SECRET}&code={code}&grant_type=authorization_code"
